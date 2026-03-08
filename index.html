@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>London Guinness Rater</title>
+<style>
+  :root {
+    --cream: #F5E6C8;
+    --dark: #1A1A1A;
+    --gold: #C4922A;
+    --gold-light: #D4A84A;
+    --ruby: #6B1520;
+    --white: #FAFAFA;
+    --grey: #888;
+    --card-bg: #2A2A2A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--dark);
+    color: var(--cream);
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  header {
+    background: linear-gradient(180deg, #000 0%, var(--dark) 100%);
+    text-align: center;
+    padding: 24px 16px 16px;
+    border-bottom: 3px solid var(--gold);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--cream);
+  }
+
+  header h1 span { color: var(--gold); }
+
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--grey);
+  }
+
+  .stats-bar strong { color: var(--gold); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    position: sticky;
+    top: 85px;
+    z-index: 99;
+    background: var(--dark);
+    border-bottom: 1px solid #333;
+  }
+
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--grey);
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  /* Views */
+  .view { display: none; padding: 16px; }
+  .view.active { display: block; }
+
+  /* Rating form */
+  .form-group { margin-bottom: 20px; }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #444;
+    background: var(--card-bg);
+    color: var(--cream);
+    font-size: 16px;
+    font-family: inherit;
+    -webkit-appearance: none;
+  }
+
+  .form-group input::placeholder,
+  .form-group textarea::placeholder {
+    color: #666;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  /* Pint rating */
+  .pint-rating {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    padding: 8px 0;
+  }
+
+  .pint-btn {
+    background: none;
+    border: none;
+    font-size: 40px;
+    cursor: pointer;
+    opacity: 0.3;
+    transition: all 0.15s;
+    filter: grayscale(100%);
+    padding: 4px;
+  }
+
+  .pint-btn.active {
+    opacity: 1;
+    filter: grayscale(0%);
+    transform: scale(1.1);
+  }
+
+  /* Submit button */
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--dark);
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  .btn-submit:active { transform: scale(0.97); }
+
+  /* Rating cards */
+  .rating-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid #333;
+  }
+
+  .rating-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .rating-card h3 {
+    font-size: 17px;
+    color: var(--cream);
+    margin-bottom: 2px;
+  }
+
+  .rating-card .area {
+    font-size: 13px;
+    color: var(--grey);
+  }
+
+  .rating-card .score {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .rating-card .pints-display {
+    font-size: 18px;
+    margin: 6px 0;
+  }
+
+  .rating-card .notes {
+    font-size: 14px;
+    color: #bbb;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  .rating-card .date {
+    font-size: 12px;
+    color: #666;
+    margin-top: 8px;
+  }
+
+  .rating-card .price {
+    font-size: 13px;
+    color: var(--grey);
+    margin-top: 4px;
+  }
+
+  .rating-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #333;
+  }
+
+  .btn-delete {
+    background: none;
+    border: 1px solid #555;
+    color: #999;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  /* Leaderboard */
+  .leaderboard-item {
+    display: flex;
+    align-items: center;
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    border: 1px solid #333;
+    gap: 14px;
+  }
+
+  .leaderboard-item.gold { border-color: var(--gold); }
+
+  .rank {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--gold);
+    min-width: 32px;
+    text-align: center;
+  }
+
+  .leaderboard-info { flex: 1; }
+
+  .leaderboard-info h3 {
+    font-size: 16px;
+    color: var(--cream);
+  }
+
+  .leaderboard-info .meta {
+    font-size: 13px;
+    color: var(--grey);
+    margin-top: 2px;
+  }
+
+  .leaderboard-score {
+    text-align: right;
+  }
+
+  .leaderboard-score .avg {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  .leaderboard-score .count {
+    font-size: 12px;
+    color: var(--grey);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--grey);
+  }
+
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 15px; line-height: 1.5; }
+
+  /* Sort controls */
+  .sort-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .sort-btn {
+    background: var(--card-bg);
+    border: 1px solid #444;
+    color: var(--grey);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .sort-btn.active {
+    background: var(--gold);
+    color: var(--dark);
+    border-color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* Search */
+  .search-box {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #444;
+    background: var(--card-bg);
+    color: var(--cream);
+    font-size: 15px;
+    margin-bottom: 16px;
+    font-family: inherit;
+  }
+
+  .search-box::placeholder { color: #666; }
+  .search-box:focus { outline: none; border-color: var(--gold); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--gold);
+    color: var(--dark);
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    z-index: 200;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span>Guinness</span> Pub Rater</h1>
+  <div class="stats-bar">
+    <span><strong id="stat-ratings">0</strong> ratings</span>
+    <span><strong id="stat-pubs">0</strong> pubs</span>
+    <span>Avg: <strong id="stat-avg">-</strong></span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="rate">Rate</button>
+  <button class="tab" data-tab="ratings">Ratings</button>
+  <button class="tab" data-tab="leaderboard">Top Pubs</button>
+</nav>
+
+<div id="view-rate" class="view active">
+  <form id="rating-form" autocomplete="off">
+    <div class="form-group">
+      <label>Pub Name</label>
+      <input type="text" id="pub-name" placeholder="e.g. The Churchill Arms" required>
+    </div>
+
+    <div class="form-group">
+      <label>Area</label>
+      <input type="text" id="pub-area" placeholder="e.g. Kensington, Shoreditch, Soho" required>
+    </div>
+
+    <div class="form-group">
+      <label>Guinness Rating</label>
+      <div class="pint-rating" id="pint-rating">
+        <button type="button" class="pint-btn" data-value="1">&#127866;</button>
+        <button type="button" class="pint-btn" data-value="2">&#127866;</button>
+        <button type="button" class="pint-btn" data-value="3">&#127866;</button>
+        <button type="button" class="pint-btn" data-value="4">&#127866;</button>
+        <button type="button" class="pint-btn" data-value="5">&#127866;</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Price (optional)</label>
+      <input type="text" id="pint-price" placeholder="e.g. 6.50" inputmode="decimal">
+    </div>
+
+    <div class="form-group">
+      <label>Notes (optional)</label>
+      <textarea id="rating-notes" placeholder="Creamy head, good temperature, nice settle..."></textarea>
+    </div>
+
+    <button type="submit" class="btn-submit">Save Rating</button>
+  </form>
+</div>
+
+<div id="view-ratings" class="view">
+  <input type="text" class="search-box" id="search-ratings" placeholder="Search pubs...">
+  <div id="ratings-list"></div>
+</div>
+
+<div id="view-leaderboard" class="view">
+  <div class="sort-bar">
+    <button class="sort-btn active" data-sort="rating">Best Rated</button>
+    <button class="sort-btn" data-sort="most">Most Visited</button>
+    <button class="sort-btn" data-sort="cheapest">Cheapest</button>
+  </div>
+  <div id="leaderboard-list"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Data
+  function getRatings() {
+    return JSON.parse(localStorage.getItem('guinness-ratings') || '[]');
+  }
+
+  function saveRatings(ratings) {
+    localStorage.setItem('guinness-ratings', JSON.stringify(ratings));
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('view-' + tab.dataset.tab).classList.add('active');
+      if (tab.dataset.tab === 'ratings') renderRatings();
+      if (tab.dataset.tab === 'leaderboard') renderLeaderboard();
+    });
+  });
+
+  // Pint rating
+  let selectedRating = 0;
+  document.querySelectorAll('.pint-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedRating = parseInt(btn.dataset.value);
+      document.querySelectorAll('.pint-btn').forEach((b, i) => {
+        b.classList.toggle('active', i < selectedRating);
+      });
+    });
+  });
+
+  // Form submit
+  document.getElementById('rating-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (selectedRating === 0) {
+      showToast('Tap the pints to set a rating!');
+      return;
+    }
+
+    const rating = {
+      id: Date.now(),
+      pub: document.getElementById('pub-name').value.trim(),
+      area: document.getElementById('pub-area').value.trim(),
+      score: selectedRating,
+      price: document.getElementById('pint-price').value.trim(),
+      notes: document.getElementById('rating-notes').value.trim(),
+      date: new Date().toISOString()
+    };
+
+    const ratings = getRatings();
+    ratings.unshift(rating);
+    saveRatings(ratings);
+
+    // Reset form
+    document.getElementById('rating-form').reset();
+    selectedRating = 0;
+    document.querySelectorAll('.pint-btn').forEach(b => b.classList.remove('active'));
+
+    updateStats();
+    showToast('Rating saved!');
+  });
+
+  // Render ratings list
+  function renderRatings(filter = '') {
+    const ratings = getRatings();
+    const container = document.getElementById('ratings-list');
+    const query = filter.toLowerCase();
+
+    const filtered = query
+      ? ratings.filter(r => r.pub.toLowerCase().includes(query) || r.area.toLowerCase().includes(query))
+      : ratings;
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">&#127866;</div>
+          <p>${query ? 'No pubs match your search.' : 'No ratings yet.<br>Go rate some Guinness!'}</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(r => `
+      <div class="rating-card">
+        <div class="rating-card-header">
+          <div>
+            <h3>${escapeHtml(r.pub)}</h3>
+            <div class="area">${escapeHtml(r.area)}</div>
+          </div>
+          <div class="score">${r.score}/5</div>
+        </div>
+        <div class="pints-display">${'&#127866;'.repeat(r.score)}${'<span style="opacity:0.2">&#127866;</span>'.repeat(5 - r.score)}</div>
+        ${r.price ? `<div class="price">&pound;${escapeHtml(r.price)} per pint</div>` : ''}
+        ${r.notes ? `<div class="notes">${escapeHtml(r.notes)}</div>` : ''}
+        <div class="date">${new Date(r.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+        <div class="rating-card-actions">
+          <button class="btn-delete" onclick="deleteRating(${r.id})">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Search
+  document.getElementById('search-ratings').addEventListener('input', (e) => {
+    renderRatings(e.target.value);
+  });
+
+  // Delete
+  function deleteRating(id) {
+    if (!confirm('Delete this rating?')) return;
+    const ratings = getRatings().filter(r => r.id !== id);
+    saveRatings(ratings);
+    renderRatings(document.getElementById('search-ratings').value);
+    updateStats();
+    showToast('Rating deleted');
+  }
+
+  // Leaderboard
+  let currentSort = 'rating';
+
+  document.querySelectorAll('.sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentSort = btn.dataset.sort;
+      renderLeaderboard();
+    });
+  });
+
+  function renderLeaderboard() {
+    const ratings = getRatings();
+    const container = document.getElementById('leaderboard-list');
+
+    if (ratings.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">&#127942;</div>
+          <p>Rate some pubs to see<br>the leaderboard!</p>
+        </div>`;
+      return;
+    }
+
+    // Group by pub name (case-insensitive)
+    const pubs = {};
+    ratings.forEach(r => {
+      const key = r.pub.toLowerCase();
+      if (!pubs[key]) {
+        pubs[key] = { name: r.pub, area: r.area, scores: [], prices: [] };
+      }
+      pubs[key].scores.push(r.score);
+      if (r.price) pubs[key].prices.push(parseFloat(r.price));
+    });
+
+    let pubList = Object.values(pubs).map(p => ({
+      ...p,
+      avg: p.scores.reduce((a, b) => a + b, 0) / p.scores.length,
+      count: p.scores.length,
+      avgPrice: p.prices.length > 0 ? p.prices.reduce((a, b) => a + b, 0) / p.prices.length : null
+    }));
+
+    if (currentSort === 'rating') {
+      pubList.sort((a, b) => b.avg - a.avg || b.count - a.count);
+    } else if (currentSort === 'most') {
+      pubList.sort((a, b) => b.count - a.count || b.avg - a.avg);
+    } else if (currentSort === 'cheapest') {
+      pubList.sort((a, b) => {
+        if (a.avgPrice === null) return 1;
+        if (b.avgPrice === null) return -1;
+        return a.avgPrice - b.avgPrice;
+      });
+    }
+
+    container.innerHTML = pubList.map((p, i) => `
+      <div class="leaderboard-item ${i === 0 ? 'gold' : ''}">
+        <div class="rank">${i + 1}</div>
+        <div class="leaderboard-info">
+          <h3>${escapeHtml(p.name)}</h3>
+          <div class="meta">${escapeHtml(p.area)}${p.avgPrice !== null ? ` &middot; ~&pound;${p.avgPrice.toFixed(2)}` : ''}</div>
+        </div>
+        <div class="leaderboard-score">
+          <div class="avg">${p.avg.toFixed(1)}</div>
+          <div class="count">${p.count} rating${p.count !== 1 ? 's' : ''}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Stats
+  function updateStats() {
+    const ratings = getRatings();
+    document.getElementById('stat-ratings').textContent = ratings.length;
+    const pubSet = new Set(ratings.map(r => r.pub.toLowerCase()));
+    document.getElementById('stat-pubs').textContent = pubSet.size;
+    if (ratings.length > 0) {
+      const avg = ratings.reduce((a, r) => a + r.score, 0) / ratings.length;
+      document.getElementById('stat-avg').textContent = avg.toFixed(1);
+    } else {
+      document.getElementById('stat-avg').textContent = '-';
+    }
+  }
+
+  // Toast
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  // Escape HTML
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // Init
+  updateStats();
+</script>
+</body>
+</html>
